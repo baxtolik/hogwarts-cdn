@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%;
+    background: transparent !important;
+    overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    pointer-events: none;
+  }
+  .hud-wrap {
+    position: fixed;
+    bottom: 22px;
+    left: 22px;
+    width: 225px;
+    background: rgba(14, 16, 22, 0.82);
+    border: 1px solid rgba(201, 168, 92, 0.45);
+    border-radius: 10px;
+    padding: 9px 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    color: #f2ead8;
+  }
+  .hud-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .lvl-badge { color: #e6c675; font-weight: 700; }
+  .sched-hint {
+    color: rgba(242, 234, 216, 0.72);
+    font-size: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(201, 168, 92, 0.25);
+  }
+  .stat-row { margin-bottom: 6px; }
+  .stat-row:last-child { margin-bottom: 0; }
+  .stat-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    margin-bottom: 2px;
+    color: #dfd5be;
+  }
+  .bar-bg {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+  .hp-fill { background: linear-gradient(90deg, #9e2a2b, #e05a47); width: 100%; }
+  .hunger-fill { background: linear-gradient(90deg, #b87d28, #e6b85c); width: 100%; }
+  .thirst-fill { background: linear-gradient(90deg, #256d85, #4fb3d9); width: 100%; }
+</style>
+</head>
+<body>
+  <div class="hud-wrap" id="hud">
+    <div class="hud-top">
+      <span class="lvl-badge" id="lvlText">Level 1 • 0 XP</span>
+      <span class="sched-hint">[F2] Schedule</span>
+    </div>
+    <div class="stat-row">
+      <div class="stat-label"><span>Health</span><span id="hpVal">100/100</span></div>
+      <div class="bar-bg"><div class="bar-fill hp-fill" id="hpBar"></div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-label"><span>Hunger</span><span id="hungerVal">100/100</span></div>
+      <div class="bar-bg"><div class="bar-fill hunger-fill" id="hungerBar"></div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-label"><span>Thirst</span><span id="thirstVal">100/100</span></div>
+      <div class="bar-bg"><div class="bar-fill thirst-fill" id="thirstBar"></div></div>
+    </div>
+  </div>
+<script>
+  function updateVitals(raw) {
+    const data = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (!data) return;
+    const hp = Math.max(0, Math.min(100, Math.round(Number(data.hp ?? 100))));
+    const hunger = Math.max(0, Math.min(100, Math.round(Number(data.hunger ?? 100))));
+    const thirst = Math.max(0, Math.min(100, Math.round(Number(data.thirst ?? 100))));
+    const level = Number(data.level ?? 1);
+    const xp = Number(data.xp ?? 0);
+
+    document.getElementById("hpVal").textContent = hp + "/100";
+    document.getElementById("hpBar").style.width = hp + "%";
+    document.getElementById("hungerVal").textContent = hunger + "/100";
+    document.getElementById("hungerBar").style.width = hunger + "%";
+    document.getElementById("thirstVal").textContent = thirst + "/100";
+    document.getElementById("thirstBar").style.width = thirst + "%";
+    document.getElementById("lvlText").textContent = "Level " + level + " • " + xp + " XP";
+  }
+
+  window.addEventListener("vitals", (e) => updateVitals(e.detail));
+  if (typeof callEvent === "function") callEvent("ready");
+</script>
+</body>
+</html>
