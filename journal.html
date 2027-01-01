@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hogwarts Journal & Satchel</title>
+<style>
+  :root {
+    --bg: rgba(12, 13, 19, 0.95);
+    --panel: rgba(21, 24, 34, 0.92);
+    --gold: #d4af37;
+    --gold-dim: rgba(212, 175, 55, 0.35);
+    --text: #f3ece0;
+    --muted: #a89f91;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body {
+    background: transparent;
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .journal {
+    width: 1060px;
+    max-width: 95vw;
+    height: 690px;
+    max-height: 92vh;
+    background: var(--bg);
+    border: 1px solid var(--gold-dim);
+    border-radius: 14px;
+    box-shadow: 0 24px 65px rgba(0,0,0,0.88);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background: linear-gradient(90deg, rgba(212,175,55,0.16), transparent);
+    border-bottom: 1px solid var(--gold-dim);
+  }
+  .header h1 { font-size: 20px; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; }
+  .header .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .close-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--gold-dim);
+    color: var(--text);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .close-btn:hover { background: rgba(212,175,55,0.25); }
+  .grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 16px;
+    padding: 18px 24px;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .card h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gold);
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .vital-row { margin-bottom: 10px; }
+  .vital-row:last-child { margin-bottom: 0; }
+  .vital-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+  .hp { background: linear-gradient(90deg, #9e2a2b, #e05a47); }
+  .hg { background: linear-gradient(90deg, #b87d28, #e6b85c); }
+  .th { background: linear-gradient(90deg, #256d85, #4fb3d9); }
+  .sched-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    background: rgba(255,255,255,0.03);
+  }
+  .sched-item.active {
+    background: rgba(212,175,55,0.18);
+    border: 1px solid var(--gold-dim);
+    color: #fff;
+    font-weight: 600;
+  }
+  .inv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 10px;
+  }
+  .item-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .item-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .item-meta { font-size: 11px; color: var(--muted); margin: 4px 0 8px; }
+  .use-btn {
+    background: rgba(212,175,55,0.18);
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+  }
+  .use-btn:hover { background: rgba(212,175,55,0.34); }
+</style>
+</head>
+<body>
+<div class="journal">
+  <div class="header">
+    <div>
+      <h1 id="titleText">Hogwarts Student Journal</h1>
+      <div class="sub" id="subText">Daily Timetable • Student Vitals • Satchel</div>
+    </div>
+    <button class="close-btn" onclick="closeUi()">Close [ESC]</button>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2><span>Student Vitals</span><span id="lvlBadge">Lv. 1</span></h2>
+        <div class="vital-row">
+          <div class="vital-top"><span>Health</span><span id="hpTxt">100 / 100</span></div>
+          <div class="bar-bg"><div class="bar-fill hp" id="hpBar" style="width:100%"></div></div>
+        </div>
+        <div class="vital-row">
+          <div class="vital-top"><span>Hunger</span><span id="hgTxt">100 / 100</span></div>
+          <div class="bar-bg"><div class="bar-fill hg" id="hgBar" style="width:100%"></div></div>
+        </div>
+        <div class="vital-row">
+          <div class="vital-top"><span>Thirst</span><span id="thTxt">100 / 100</span></div>
+          <div class="bar-bg"><div class="bar-fill th" id="thBar" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span>The Day at Hogwarts</span><span id="clockTxt">--:--</span></h2>
+        <div id="scheduleList"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="height: calc(100% - 14px); display:flex; flex-direction:column;">
+        <h2><span>Satchel & Provisions</span><span><span id="weightTxt">0.0 / 60</span> kg</span></h2>
+        <div class="inv-grid" id="invGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const SCHEDULE = [
+    { start: 7, end: 9, time: "07:00 - 09:00", name: "Breakfast Feast" },
+    { start: 9, end: 11, time: "09:00 - 11:00", name: "Period 1: Potions & Charms" },
+    { start: 11, end: 12, time: "11:00 - 12:00", name: "Morning Break" },
+    { start: 12, end: 14, time: "12:00 - 14:00", name: "Period 2: DADA & Transfig" },
+    { start: 14, end: 15, time: "14:00 - 15:00", name: "Lunch Feast" },
+    { start: 15, end: 17, time: "15:00 - 17:00", name: "Period 3: Herbology & Flying" },
+    { start: 17, end: 19, time: "17:00 - 19:00", name: "Afternoon Clubs" },
+    { start: 19, end: 21, time: "19:00 - 21:00", name: "Dinner Feast" },
+    { start: 21, end: 23, time: "21:00 - 23:00", name: "Astronomy & Study" },
+    { start: 23, end: 7, time: "23:00 - 07:00", name: "Curfew & Lights Out" }
+  ];
+
+  function renderSchedule() {
+    const now = new Date();
+    const hr = now.getHours();
+    const min = String(now.getMinutes()).padStart(2, "0");
+    document.getElementById("clockTxt").textContent = `${String(hr).padStart(2, "0")}:${min}`;
+    const list = document.getElementById("scheduleList");
+    list.innerHTML = SCHEDULE.map(s => {
+      const active = s.start < s.end ? (hr >= s.start && hr < s.end) : (hr >= s.start || hr < s.end);
+      return `<div class="sched-item ${active ? 'active' : ''}"><span>${s.name}</span><span>${s.time}</span></div>`;
+    }).join("");
+  }
+
+  function renderModel(raw) {
+    const model = typeof raw === "string" ? JSON.parse(raw) : (raw || {});
+    if (model.title) {
+      document.getElementById("titleText").textContent = model.title;
+    }
+    const items = model.items || model.slots || [];
+    const weight = model.weight ?? 0;
+    const maxW = model.maxWeight ?? 60;
+    document.getElementById("weightTxt").textContent = `${Number(weight).toFixed(1)} / ${maxW}`;
+
+    const grid = document.getElementById("invGrid");
+    if (!items.length) {
+      grid.innerHTML = `<div style="color:var(--muted);font-size:13px;">Your satchel is empty.</div>`;
+      return;
+    }
+    grid.innerHTML = items.map(item => {
+      const target = item.source === "native"
+        ? { source: "native", itemId: item.itemId || item.id, variation: item.variation }
+        : { source: "custom", slot: item.slot };
+      return `
+        <div class="item-card">
+          <div>
+            <div class="item-name">${item.label || item.name}</div>
+            <div class="item-meta">Qty: ${item.amount || item.count || 1} • ${item.category || "Item"}</div>
+          </div>
+          ${item.usable ? `<button class="use-btn" onclick='useItem(${JSON.stringify(target)})'>Use / Consume</button>` : ""}
+        </div>`;
+    }).join("");
+  }
+
+  function useItem(target) {
+    if (typeof callEvent === "function") callEvent("use", JSON.stringify(target));
+  }
+  function closeUi() {
+    if (typeof callEvent === "function") callEvent("close", "{}");
+  }
+  window.addEventListener("keydown", e => { if (e.key === "Escape") closeUi(); });
+  window.addEventListener("model", e => renderModel(e.detail));
+  renderSchedule();
+  if (typeof callEvent === "function") callEvent("ready");
+</script>
+</body>
+</html>
