@@ -203,8 +203,35 @@
   function renderModel(raw) {
     const model = typeof raw === "string" ? JSON.parse(raw) : (raw || {});
     if (model.title) {
-      document.getElementById("titleText").textContent = model.title;
+      const t = String(model.title);
+      const hpM = t.match(/HP\s*(\d+)/i);
+      const fdM = t.match(/Food\s*(\d+)/i);
+      const wtM = t.match(/Water\s*(\d+)/i);
+      const lvM = t.match(/Lv\.?\s*(\d+)/i);
+      const xpM = t.match(/(\d+)\s*XP/i);
+
+      if (hpM) {
+        const hp = Math.max(0, Math.min(100, Number(hpM[1])));
+        document.getElementById("hpTxt").textContent = hp + " / 100";
+        document.getElementById("hpBar").style.width = hp + "%";
+      }
+      if (fdM) {
+        const fd = Math.max(0, Math.min(100, Number(fdM[1])));
+        document.getElementById("hgTxt").textContent = fd + " / 100";
+        document.getElementById("hgBar").style.width = fd + "%";
+      }
+      if (wtM) {
+        const wt = Math.max(0, Math.min(100, Number(wtM[1])));
+        document.getElementById("thTxt").textContent = wt + " / 100";
+        document.getElementById("thBar").style.width = wt + "%";
+      }
+      if (lvM) {
+        document.getElementById("lvlBadge").textContent = "Lv. " + lvM[1] + (xpM ? ` (${xpM[1]} XP)` : "");
+      }
+      document.getElementById("titleText").textContent = t.split("•")[0].trim() || "Hogwarts Student Journal";
+      document.getElementById("subText").textContent = t;
     }
+
     const items = model.items || model.slots || [];
     const weight = model.weight ?? 0;
     const maxW = model.maxWeight ?? 60;
